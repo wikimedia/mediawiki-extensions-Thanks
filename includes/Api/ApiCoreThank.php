@@ -60,7 +60,7 @@ class ApiCoreThank extends ApiThank {
 		// Initial setup.
 		$user = $this->getUser();
 		$this->dieOnBadUser( $user );
-		$this->dieOnUserBlockedFromThanks( $user );
+		$this->dieOnUserBlockedFromThanks();
 		$params = $this->extractRequestParams();
 		$revcreation = false;
 
@@ -96,7 +96,7 @@ class ApiCoreThank extends ApiThank {
 			$revision = $this->getRevisionFromId( $id );
 			$excerpt = DiscussionParser::getEditExcerpt( $revision, $this->getLanguage() );
 			$page = $revision->getPage();
-			$this->dieOnUserBlockedFromPage( $user, $page );
+			$this->dieOnUserBlockedFromPage( $page );
 
 			$recipient = $this->getUserFromRevision( $revision );
 

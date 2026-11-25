@@ -1,7 +1,12 @@
 <?php
 
 use MediaWiki\Api\ApiUsageException;
+use MediaWiki\Block\DatabaseBlock;
+use MediaWiki\Block\Restriction\ActionRestriction;
+use MediaWiki\Block\Restriction\PageRestriction;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Deferred\DeferredUpdates;
+use MediaWiki\MainConfigNames;
 use MediaWiki\Tests\Api\ApiTestCase;
 use MediaWiki\User\User;
 
@@ -143,6 +148,110 @@ class ApiCoreThankIntegrationTest extends ApiTestCase {
 	public function testInvalidRequest() {
 		$this->expectException( ApiUsageException::class );
 		$this->doApiRequestWithToken( [ 'action' => 'thank' ] );
+	}
+
+	private function placeDeferredBlock(
+		User $target,
+		array $options = [],
+		array $restrictions = []
+	): DatabaseBlock {
+		$this->overrideConfigValue( MainConfigNames::EnableMultiBlocks, true );
+		$this->setGroupPermissions( 'sysop', 'deferredblock', true );
+		RequestContext::getMain()->setUser( $target );
+
+		$status = $this->getServiceContainer()->getBlockUserFactory()->newBlockUser(
+			$target,
+			$this->getTestSysop()->getUser(),
+			'infinity',
+			__METHOD__,
+			[ 'isDeferred' => true ] + $options,
+			$restrictions
+		)->placeBlock();
+		$this->assertStatusGood( $status );
+		return $status->getValue();
+	}
+
+	private function isDeferred( DatabaseBlock $block ): bool {
+		return $this->getServiceContainer()->getDatabaseBlockStore()
+			->newFromID( $block->getId(), true, false, true )
+			->isDeferred();
+	}
+
+	public function testSitewideDeferredBlockMaterializes() {
+		$target = $this->getMutableTestUser()->getUser();
+		$block = $this->placeDeferredBlock( $target );
+
+		try {
+			$this->doApiRequestWithToken( [
+				'action' => 'thank',
+				'rev' => $this->revId,
+			], null, $target );
+			$this->fail( 'Expected ApiUsageException' );
+		} catch ( ApiUsageException $e ) {
+			$this->assertApiErrorCode( 'blocked', $e );
+		}
+		$this->assertFalse( $this->isDeferred( $block ) );
+	}
+
+	public function testThanksActionDeferredBlockMaterializes() {
+		$target = $this->getMutableTestUser()->getUser();
+		$actionId = $this->getServiceContainer()->getBlockActionInfo()->getIdFromAction( 'thanks' );
+		$block = $this->placeDeferredBlock(
+			$target,
+			[ 'isPartial' => true ],
+			[ new ActionRestriction( 0, $actionId ) ]
+		);
+
+		try {
+			$this->doApiRequestWithToken( [
+				'action' => 'thank',
+				'rev' => $this->revId,
+			], null, $target );
+			$this->fail( 'Expected ApiUsageException' );
+		} catch ( ApiUsageException $e ) {
+			$this->assertApiErrorCode( 'blocked', $e );
+		}
+		$this->assertFalse( $this->isDeferred( $block ) );
+	}
+
+	public function testPageDeferredBlockMaterializesForBlockedPage() {
+		$target = $this->getMutableTestUser()->getUser();
+		$revPage = $this->getServiceContainer()->getRevisionStore()
+			->getRevisionById( $this->revId )
+			->getPage();
+		$block = $this->placeDeferredBlock(
+			$target,
+			[ 'isPartial' => true ],
+			[ new PageRestriction( 0, $revPage->getId() ) ]
+		);
+
+		try {
+			$this->doApiRequestWithToken( [
+				'action' => 'thank',
+				'rev' => $this->revId,
+			], null, $target );
+			$this->fail( 'Expected ApiUsageException' );
+		} catch ( ApiUsageException $e ) {
+			$this->assertApiErrorCode( 'blocked', $e );
+		}
+		$this->assertFalse( $this->isDeferred( $block ) );
+	}
+
+	public function testPageDeferredBlockStaysDeferredForOtherPage() {
+		$target = $this->getMutableTestUser()->getUser();
+		$otherPage = $this->getExistingTestPage( 'Other page for deferred block test' );
+		$block = $this->placeDeferredBlock(
+			$target,
+			[ 'isPartial' => true ],
+			[ new PageRestriction( 0, $otherPage->getId() ) ]
+		);
+
+		[ $result ] = $this->doApiRequestWithToken( [
+			'action' => 'thank',
+			'rev' => $this->revId,
+		], null, $target );
+		$this->assertSuccess( $result );
+		$this->assertTrue( $this->isDeferred( $block ) );
 	}
 
 }

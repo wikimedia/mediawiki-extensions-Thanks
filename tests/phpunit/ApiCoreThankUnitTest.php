@@ -3,12 +3,14 @@
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Api\ApiUsageException;
 use MediaWiki\Block\DatabaseBlock;
-use MediaWiki\Block\UserBlockTarget;
+use MediaWiki\Block\Restriction\ActionRestriction;
+use MediaWiki\Block\Restriction\PageRestriction;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Thanks\Api\ApiCoreThank;
+use MediaWiki\MainConfigNames;
 use MediaWiki\Tests\Api\ApiTestCase;
 use MediaWiki\User\TempUser\TempUserDetailsLookup;
 use MediaWiki\User\User;
-use MediaWiki\User\UserIdentityValue;
 use Wikimedia\TestingAccessWrapper;
 
 /**
@@ -36,59 +38,31 @@ class ApiCoreThankUnitTest extends ApiTestCase {
 		);
 	}
 
-	private static function makeBlockParams( $options ) {
-		$options = array_merge( [
-			'target' => new UserBlockTarget( new UserIdentityValue( 2, 'Test user' ) ),
-			'by' => new UserIdentityValue( 1, 'TestUser' ),
-			'reason' => __METHOD__,
-			'timestamp' => wfTimestamp( TS_MW ),
-			'expiry' => 'infinity',
-		], $options );
-		return $options;
-	}
-
 	/**
 	 * @dataProvider provideDieOnBadUser
 	 * @covers \MediaWiki\Extension\Thanks\Api\ApiThank::dieOnBadUser
-	 * @covers \MediaWiki\Extension\Thanks\Api\ApiThank::dieOnUserBlockedFromThanks
 	 */
 	public function testDieOnBadUser(
-		$mockisNamed,
-		$mockPingLimited,
-		$mockBlockParams,
-		$dieMethod,
-		$expectedError
+		bool $mockIsNamed,
+		?bool $mockPingLimited,
+		string $expectedError
 	) {
 		$user = $this->createMock( User::class );
-		if ( $mockisNamed !== null ) {
-			$user->expects( $this->once() )
-				->method( 'isNamed' )
-				->willReturn( $mockisNamed );
-		}
+		$user->expects( $this->once() )
+			->method( 'isNamed' )
+			->willReturn( $mockIsNamed );
 		if ( $mockPingLimited !== null ) {
 			$user->expects( $this->once() )
 				->method( 'pingLimiter' )
 				->willReturn( $mockPingLimited );
 		}
-		if ( $mockBlockParams !== null ) {
-			$mockBlock = new DatabaseBlock( $mockBlockParams );
-			$user->expects( $this->once() )
-				->method( 'getBlock' )
-				->willReturn( $mockBlock );
-		}
 
 		$module = TestingAccessWrapper::newFromObject( $this->getModule() );
 
-		if ( $expectedError ) {
-			$this->expectApiErrorCodeFromCallback( $expectedError,
-				static function () use ( $dieMethod, $module, $user ) {
-					$module->$dieMethod( $user );
-				} );
-		} else {
-			$module->$dieMethod( $user );
-			// perhaps the method should return true.. For now we must do this
-			$this->assertTrue( true );
-		}
+		$this->expectApiErrorCodeFromCallback( $expectedError,
+			static function () use ( $module, $user ) {
+				$module->dieOnBadUser( $user );
+			} );
 	}
 
 	public static function provideDieOnBadUser() {
@@ -96,31 +70,83 @@ class ApiCoreThankUnitTest extends ApiTestCase {
 			'anon' => [
 				false,
 				null,
-				null,
-				'dieOnBadUser',
 				'notloggedin',
 			],
 			'ping' => [
 				true,
 				true,
-				null,
-				'dieOnBadUser',
 				'ratelimited',
 			],
-			'sitewide blocked' => [
-				null,
-				null,
-				self::makeBlockParams( [] ),
-				'dieOnUserBlockedFromThanks',
-				'blocked',
+		];
+	}
+
+	/**
+	 * @dataProvider provideDieOnUserBlockedFromThanks
+	 * @covers \MediaWiki\Extension\Thanks\Api\ApiThank::dieOnUserBlockedFromThanks
+	 */
+	public function testDieOnUserBlockedFromThanks(
+		bool $sitewide,
+		string $restrictionType,
+		bool $deferred,
+		?string $expectedError
+	) {
+		$services = $this->getServiceContainer();
+		$this->overrideConfigValue( MainConfigNames::EnableMultiBlocks, true );
+		$this->setGroupPermissions( 'sysop', 'deferredblock', true );
+
+		$user = $this->getMutableTestUser()->getUser();
+		$sysop = $this->getTestSysop()->getUser();
+		RequestContext::getMain()->setUser( $user );
+
+		$restrictions = [];
+		if ( $restrictionType === 'thanks' ) {
+			$restrictions[] = new ActionRestriction(
+				0,
+				$services->getBlockActionInfo()->getIdFromAction( 'thanks' )
+			);
+		} elseif ( $restrictionType === 'page' ) {
+			$restrictions[] = new PageRestriction( 0, $this->getExistingTestPage()->getId() );
+		}
+
+		$status = $services->getBlockUserFactory()->newBlockUser(
+			$user,
+			$sysop,
+			'infinity',
+			__METHOD__,
+			[
+				'isPartial' => !$sitewide,
+				'isDeferred' => $deferred,
 			],
-			'partial blocked' => [
-				null,
-				null,
-				self::makeBlockParams( [ 'sitewide' => false ] ),
-				'dieOnUserBlockedFromThanks',
-				false,
-			],
+			$restrictions
+		)->placeBlock();
+		$this->assertStatusGood( $status );
+		/** @var DatabaseBlock $block */
+		$block = $status->getValue();
+
+		$module = TestingAccessWrapper::newFromObject( $this->getModule() );
+
+		if ( $expectedError !== null ) {
+			$this->expectApiErrorCodeFromCallback( $expectedError,
+				static function () use ( $module ) {
+					$module->dieOnUserBlockedFromThanks();
+				} );
+		} else {
+			$module->dieOnUserBlockedFromThanks();
+		}
+
+		$reloaded = $services->getDatabaseBlockStore()
+			->newFromID( $block->getId(), true, false, true );
+		$this->assertSame( $deferred && $expectedError === null, $reloaded->isDeferred() );
+	}
+
+	public static function provideDieOnUserBlockedFromThanks() {
+		return [
+			'sitewide blocked' => [ true, 'none', false, 'blocked' ],
+			'sitewide deferred blocked' => [ true, 'none', true, 'blocked' ],
+			'partial thanks blocked' => [ false, 'thanks', false, 'blocked' ],
+			'partial thanks deferred blocked' => [ false, 'thanks', true, 'blocked' ],
+			'partial page blocked' => [ false, 'page', false, null ],
+			'partial page deferred blocked' => [ false, 'page', true, null ],
 		];
 	}
 

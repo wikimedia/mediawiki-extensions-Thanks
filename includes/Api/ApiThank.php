@@ -4,7 +4,9 @@ namespace MediaWiki\Extension\Thanks\Api;
 
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
+use MediaWiki\MediaWikiServices;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\User\TempUser\TempUserDetailsLookup;
@@ -21,7 +23,8 @@ abstract class ApiThank extends ApiBase {
 	public function __construct(
 		ApiMain $main,
 		string $action,
-		protected readonly PermissionManager $permissionManager,
+		// Unused, kept for callers from extensions
+		PermissionManager $permissionManager,
 		protected readonly LogStore $storage,
 		protected readonly TempUserDetailsLookup $tempUserDetailsLookup,
 	) {
@@ -43,32 +46,51 @@ abstract class ApiThank extends ApiBase {
 	 *
 	 * This is separate from dieOnBadUser because we need to know the title.
 	 *
-	 * @param User $user
 	 * @param PageIdentity $page
 	 */
-	protected function dieOnUserBlockedFromPage( User $user, PageIdentity $page ) {
-		if ( $this->permissionManager->isBlockedFrom( $user, $page ) ) {
-			// Block should definitely exist
-			// @phan-suppress-next-line PhanTypeMismatchArgumentNullable
-			$this->dieBlocked( $user->getBlock() );
-		}
+	protected function dieOnUserBlockedFromPage( PageIdentity $page ) {
+		$this->dieIfBlocked( 'edit', $page );
 	}
 
 	/**
-	 * Check whether the user is sitewide blocked.
+	 * Check whether the user is sitewide blocked or blocked from thanking.
 	 *
 	 * This is separate from dieOnUserBlockedFromPage because we need to know if the thank
 	 * is related to a revision. (If it is, then use dieOnUserBlockedFromPage instead.)
-	 *
-	 * @param User $user
 	 */
-	protected function dieOnUserBlockedFromThanks( User $user ) {
+	protected function dieOnUserBlockedFromThanks() {
+		$this->dieIfBlocked();
+
+		$user = $this->getUser();
 		$block = $user->getBlock();
-		if (
-			$block &&
-			( $block->isSitewide() || $block->appliesToRight( 'thanks' ) )
-		) {
+		if ( $block && $block->appliesToRight( 'thanks' ) ) {
 			$this->dieBlocked( $block );
+		}
+
+		$services = MediaWikiServices::getInstance();
+		$blockMaterializer = $services->getDeferredBlockMaterializer();
+		$sessionUser = RequestContext::getMain()->getUser();
+		$canMaterialize = $this->isWriteMode() &&
+			$this->mustBePosted() &&
+			$sessionUser->isSafeToLoad() &&
+			$sessionUser->getName() === $user->getName() &&
+			$user->isRegistered();
+
+		$matchedBlock = null;
+		$materialized = false;
+		foreach ( $blockMaterializer->getDeferredBlocks( $user ) as $deferredBlock ) {
+			if ( $deferredBlock->appliesToRight( 'thanks' ) ) {
+				$matchedBlock ??= $deferredBlock;
+				if ( $canMaterialize && $blockMaterializer->materialize( $deferredBlock ) ) {
+					$materialized = true;
+				}
+			}
+		}
+		if ( $materialized ) {
+			$services->getBlockManager()->clearUserCache( $user );
+		}
+		if ( $matchedBlock ) {
+			$this->dieBlocked( $matchedBlock );
 		}
 	}
 

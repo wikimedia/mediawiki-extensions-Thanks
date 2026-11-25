@@ -47,7 +47,7 @@ class ApiFlowThank extends ApiThank {
 	public function execute() {
 		$user = $this->getUser();
 		$this->dieOnBadUser( $user );
-		$this->dieOnUserBlockedFromThanks( $user );
+		$this->dieOnUserBlockedFromThanks();
 
 		$params = $this->extractRequestParams();
 
@@ -76,7 +76,7 @@ class ApiFlowThank extends ApiThank {
 		// Truncate the title text to prevent issues with database storage.
 		$topicTitleText = $this->getLanguage()->truncateForDatabase( $rawTopicTitleText, 200 );
 		$pageTitle = $this->getPageTitleFromRootPost( $rootPost );
-		$this->dieOnUserBlockedFromPage( $user, $pageTitle );
+		$this->dieOnUserBlockedFromPage( $pageTitle );
 
 		/** @var PostRevision $post */
 		$post = $data['post'];
