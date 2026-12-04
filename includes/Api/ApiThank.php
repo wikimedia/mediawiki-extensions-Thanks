@@ -5,8 +5,8 @@ namespace MediaWiki\Extension\Thanks\Api;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
 use MediaWiki\Block\BlockManager;
+use MediaWiki\Block\DatabaseBlock;
 use MediaWiki\Block\DeferredBlockMaterializer;
-use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Permissions\PermissionManager;
@@ -28,7 +28,8 @@ abstract class ApiThank extends ApiBase {
 		PermissionManager $permissionManager,
 		protected readonly LogStore $storage,
 		protected readonly TempUserDetailsLookup $tempUserDetailsLookup,
-		private readonly BlockManager $blockManager,
+		// Unused, kept for callers from extensions
+		BlockManager $blockManager,
 		private readonly DeferredBlockMaterializer $deferredBlockMaterializer,
 	) {
 		parent::__construct( $main, $action );
@@ -62,36 +63,24 @@ abstract class ApiThank extends ApiBase {
 	 * is related to a revision. (If it is, then use dieOnUserBlockedFromPage instead.)
 	 */
 	protected function dieOnUserBlockedFromThanks() {
-		$this->dieIfBlocked();
-
 		$user = $this->getUser();
+
+		$deferredBlocks = $this->deferredBlockMaterializer->materializeMatching(
+			$user,
+			static fn ( DatabaseBlock $block ) => $block->isSitewide() || $block->appliesToRight( 'thanks' )
+		);
+
 		$block = $user->getBlock();
-		if ( $block && $block->appliesToRight( 'thanks' ) ) {
+		if (
+			$block &&
+			!( $block->isSitewide() || $block->appliesToRight( 'thanks' ) )
+		) {
+			$block = null;
+		}
+
+		$block = $this->deferredBlockMaterializer->mergeDeferredAndOrdinaryBlocks( $deferredBlocks, $block );
+		if ( $block ) {
 			$this->dieBlocked( $block );
-		}
-
-		$sessionUser = RequestContext::getMain()->getUser();
-		$canMaterialize = $this->isWriteMode() &&
-			$this->mustBePosted() &&
-			$sessionUser->isSafeToLoad() &&
-			$sessionUser->getName() === $user->getName() &&
-			$user->isRegistered();
-
-		$matchedBlock = null;
-		$materialized = false;
-		foreach ( $this->deferredBlockMaterializer->getDeferredBlocks( $user ) as $deferredBlock ) {
-			if ( $deferredBlock->appliesToRight( 'thanks' ) ) {
-				$matchedBlock ??= $deferredBlock;
-				if ( $canMaterialize && $this->deferredBlockMaterializer->materialize( $deferredBlock ) ) {
-					$materialized = true;
-				}
-			}
-		}
-		if ( $materialized ) {
-			$this->blockManager->clearUserCache( $user );
-		}
-		if ( $matchedBlock ) {
-			$this->dieBlocked( $matchedBlock );
 		}
 	}
 
