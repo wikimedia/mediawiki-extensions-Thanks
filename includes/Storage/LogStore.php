@@ -3,9 +3,9 @@
 namespace MediaWiki\Extension\Thanks\Storage;
 
 use InvalidArgumentException;
-use MediaWiki\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Config\ServiceOptions;
 use MediaWiki\DomainEvent\DomainEventDispatcher;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\Thanks\Storage\Exceptions\InvalidLogType;
 use MediaWiki\Extension\Thanks\Storage\Exceptions\LogDeleted;
 use MediaWiki\Extension\Thanks\UserThankedEvent;

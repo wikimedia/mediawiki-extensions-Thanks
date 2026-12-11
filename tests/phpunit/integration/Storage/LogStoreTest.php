@@ -3,8 +3,8 @@
 namespace MediaWiki\Extension\Thanks\Tests\Integration\Storage;
 
 use InvalidArgumentException;
-use MediaWiki\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Config\ServiceOptions;
+use MediaWiki\Extension\CheckUser\Services\CheckUserInsert;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
 use MediaWiki\Extension\Thanks\UserThankedEvent;
 use MediaWiki\RecentChanges\RecentChange;
