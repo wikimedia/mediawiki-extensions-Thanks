@@ -4,6 +4,8 @@ namespace MediaWiki\Extension\Thanks\Api;
 
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Block\BlockManager;
+use MediaWiki\Block\DeferredBlockMaterializer;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
 use MediaWiki\MediaWikiServices;
@@ -27,8 +29,13 @@ abstract class ApiThank extends ApiBase {
 		PermissionManager $permissionManager,
 		protected readonly LogStore $storage,
 		protected readonly TempUserDetailsLookup $tempUserDetailsLookup,
+		private ?BlockManager $blockManager = null,
+		private ?DeferredBlockMaterializer $deferredBlockMaterializer = null,
 	) {
 		parent::__construct( $main, $action );
+		$services = MediaWikiServices::getInstance();
+		$this->blockManager ??= $services->getService( 'BlockManager' );
+		$this->deferredBlockMaterializer ??= $services->getService( 'DeferredBlockMaterializer' );
 	}
 
 	protected function dieOnBadUser( User $user ) {
@@ -67,8 +74,6 @@ abstract class ApiThank extends ApiBase {
 			$this->dieBlocked( $block );
 		}
 
-		$services = MediaWikiServices::getInstance();
-		$blockMaterializer = $services->getDeferredBlockMaterializer();
 		$sessionUser = RequestContext::getMain()->getUser();
 		$canMaterialize = $this->isWriteMode() &&
 			$this->mustBePosted() &&
@@ -78,16 +83,16 @@ abstract class ApiThank extends ApiBase {
 
 		$matchedBlock = null;
 		$materialized = false;
-		foreach ( $blockMaterializer->getDeferredBlocks( $user ) as $deferredBlock ) {
+		foreach ( $this->deferredBlockMaterializer->getDeferredBlocks( $user ) as $deferredBlock ) {
 			if ( $deferredBlock->appliesToRight( 'thanks' ) ) {
 				$matchedBlock ??= $deferredBlock;
-				if ( $canMaterialize && $blockMaterializer->materialize( $deferredBlock ) ) {
+				if ( $canMaterialize && $this->deferredBlockMaterializer->materialize( $deferredBlock ) ) {
 					$materialized = true;
 				}
 			}
 		}
 		if ( $materialized ) {
-			$services->getBlockManager()->clearUserCache( $user );
+			$this->blockManager->clearUserCache( $user );
 		}
 		if ( $matchedBlock ) {
 			$this->dieBlocked( $matchedBlock );

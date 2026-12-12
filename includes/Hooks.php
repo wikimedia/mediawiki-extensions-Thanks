@@ -434,6 +434,8 @@ class Hooks implements
 						"NotificationService",
 						"UserFactory",
 						"TempUserDetailsLookup",
+						"BlockManager",
+						"DeferredBlockMaterializer",
 					],
 				]
 			);

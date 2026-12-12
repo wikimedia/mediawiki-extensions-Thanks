@@ -19,6 +19,8 @@ use Flow\Model\PostRevision;
 use Flow\Model\UUID;
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Block\BlockManager;
+use MediaWiki\Block\DeferredBlockMaterializer;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
 use MediaWiki\Notification\NotificationService;
 use MediaWiki\Notification\RecipientSet;
@@ -40,8 +42,18 @@ class ApiFlowThank extends ApiThank {
 		private readonly NotificationService $notifications,
 		private readonly UserFactory $userFactory,
 		TempUserDetailsLookup $tempUserDetailsLookup,
+		BlockManager $blockManager,
+		DeferredBlockMaterializer $deferredBlockMaterializer,
 	) {
-		parent::__construct( $main, $action, $permissionManager, $storage, $tempUserDetailsLookup );
+		parent::__construct(
+			$main,
+			$action,
+			$permissionManager,
+			$storage,
+			$tempUserDetailsLookup,
+			$blockManager,
+			$deferredBlockMaterializer
+		);
 	}
 
 	public function execute() {

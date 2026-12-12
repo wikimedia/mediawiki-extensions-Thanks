@@ -61,7 +61,9 @@
 				"NotificationService",
 				"RevisionStore",
 				"UserFactory",
-				"TempUserDetailsLookup"
+				"TempUserDetailsLookup",
+				"BlockManager",
+				"DeferredBlockMaterializer"
 			]
 		}
 	},

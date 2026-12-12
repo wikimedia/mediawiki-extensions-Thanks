@@ -34,7 +34,9 @@ class ApiCoreThankUnitTest extends ApiTestCase {
 			$services->getNotificationService(),
 			$services->getRevisionStore(),
 			$services->getUserFactory(),
-			$services->getTempUserDetailsLookup()
+			$services->getTempUserDetailsLookup(),
+			$services->getBlockManager(),
+			$services->getDeferredBlockMaterializer()
 		);
 	}
 
@@ -167,7 +169,9 @@ class ApiCoreThankUnitTest extends ApiTestCase {
 			$services->getNotificationService(),
 			$services->getRevisionStore(),
 			$services->getUserFactory(),
-			$tempUserDetailsLookup
+			$tempUserDetailsLookup,
+			$services->getBlockManager(),
+			$services->getDeferredBlockMaterializer()
 		) );
 
 		$user = $this->createMock( User::class );

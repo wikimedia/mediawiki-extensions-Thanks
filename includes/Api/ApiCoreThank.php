@@ -4,6 +4,8 @@ namespace MediaWiki\Extension\Thanks\Api;
 
 use MediaWiki\Api\ApiBase;
 use MediaWiki\Api\ApiMain;
+use MediaWiki\Block\BlockManager;
+use MediaWiki\Block\DeferredBlockMaterializer;
 use MediaWiki\Extension\Notifications\DiscussionParser;
 use MediaWiki\Extension\Thanks\Hooks;
 use MediaWiki\Extension\Thanks\Storage\Exceptions\InvalidLogType;
@@ -42,13 +44,17 @@ class ApiCoreThank extends ApiThank {
 		protected readonly RevisionStore $revisionStore,
 		protected readonly UserFactory $userFactory,
 		TempUserDetailsLookup $tempUserDetailsLookup,
+		BlockManager $blockManager,
+		DeferredBlockMaterializer $deferredBlockMaterializer,
 	) {
 		parent::__construct(
 			$main,
 			$action,
 			$permissionManager,
 			$storage,
-			$tempUserDetailsLookup
+			$tempUserDetailsLookup,
+			$blockManager,
+			$deferredBlockMaterializer
 		);
 	}
 
