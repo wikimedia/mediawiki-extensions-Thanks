@@ -8,7 +8,6 @@ use MediaWiki\Block\BlockManager;
 use MediaWiki\Block\DeferredBlockMaterializer;
 use MediaWiki\Context\RequestContext;
 use MediaWiki\Extension\Thanks\Storage\LogStore;
-use MediaWiki\MediaWikiServices;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Permissions\PermissionManager;
 use MediaWiki\User\TempUser\TempUserDetailsLookup;
@@ -29,13 +28,10 @@ abstract class ApiThank extends ApiBase {
 		PermissionManager $permissionManager,
 		protected readonly LogStore $storage,
 		protected readonly TempUserDetailsLookup $tempUserDetailsLookup,
-		private ?BlockManager $blockManager = null,
-		private ?DeferredBlockMaterializer $deferredBlockMaterializer = null,
+		private readonly BlockManager $blockManager,
+		private readonly DeferredBlockMaterializer $deferredBlockMaterializer,
 	) {
 		parent::__construct( $main, $action );
-		$services = MediaWikiServices::getInstance();
-		$this->blockManager ??= $services->getService( 'BlockManager' );
-		$this->deferredBlockMaterializer ??= $services->getService( 'DeferredBlockMaterializer' );
 	}
 
 	protected function dieOnBadUser( User $user ) {
