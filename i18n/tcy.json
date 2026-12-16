@@ -6,7 +6,8 @@
 			"Ravi Mundkur",
 			"VASANTH S.N.",
 			"Vishwanatha Badikana",
-			"రహ్మానుద్దీన్"
+			"రహ్మానుద్దీన్",
+			"ChiK"
 		]
 	},
 	"thanks-thank": "{{GENDER:$1|{{GENDER:$2|ಸೊಲ್ಮೆಲು}}}}",
@@ -16,6 +17,6 @@
 	"thanks": "ಸೊಲ್ಮೆ ಸಂದಲೇ",
 	"thanks-submit": "ಸೊಲ್ಮೆ ಸಂದಲೇ",
 	"echo-pref-subscription-edit-thank": "ಎನ್ನ ಬೇಲೆಗ್ ಸೊಲ್ಮೆಲೋ",
-	"echo-category-title-edit-thank": "ಸೊಲ್ಮೆಲೋ",
+	"echo-category-title-edit-thank": "ಸೊಲ್ಮೆಲು",
 	"notification-link-text-view-post": "ಅಭಿಪ್ರಾಯ ತೂಲೆ"
 }
