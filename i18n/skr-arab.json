@@ -36,8 +36,8 @@
 	"notification-header-creation-thank": "$1 نے <strong>$3</strong> بݨاوݨ واسطے {{GENDER:$4|تہاݙا}} {{GENDER:$2|شکریہ ادا کیتا}}",
 	"notification-header-log-thank": "$1 نے <strong>$3</strong> نال تعلق رکھݨ آلے تہاݙے عمل واسطے {{GENDER:$4|تہاݙا}} {{GENDER:$2|شکریہ ادا کیتا}}",
 	"notification-compact-header-edit-thank": "$1 {{GENDER:$2|شکریہ ادا کیتا}} {{GENDER:$3|تُہاݙا}}",
-	"notification-bundle-header-rev-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} <strong>$4</strong> تے تہاݙی ترمیم کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا",
-	"notification-bundle-header-log-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} <strong>$4</strong> نال متعلق تہاݙی کارروائی کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا",
+	"notification-bundle-header-rev-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} <strong>$2</strong> تے تہاݙی ترمیم کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا۔",
+	"notification-bundle-header-log-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} <strong>$2</strong> نال متعلق تہاݙی کارروائی کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا۔",
 	"log-name-thanks": "شکریہ  لاگ",
 	"log-description-thanks": "ہیٹھ ٻئے ورتݨ آلیاں ولوں شکریہ ادا کیتے ڳئے ورتݨ آلیاں دی فہرست ہے۔",
 	"logentry-thanks-thank": "$1 {{GENDER:$2|شکریہ ادا کیتا}} {{GENDER:$4|$3}} دا",
@@ -52,6 +52,6 @@
 	"flow-thanks-thanked-notice": "{{GENDER:$3|تُساں}} $1 دا {{GENDER:$2|اوندے}} تبصرے واسطے شکریہ ادا کیتا۔",
 	"notification-header-flow-thank": "$1 {{GENDER:$2|شکریہ ادا کیتا}} {{GENDER:$5|تُہاݙا}} \"<strong>$3</strong>\" وچ تُہاݙے تبصرے واسطے",
 	"notification-compact-header-flow-thank": "$1 {{GENDER:$2|شکریہ ادا کیتا}} {{GENDER:$3|تُہاݙا}}",
-	"notification-bundle-header-flow-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} \"<strong>$4</strong>\" وچ تہاݙے تبصرے کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا",
+	"notification-bundle-header-flow-thank": "{{PLURAL:$1|ہک بندے|$1 بندیاں|100=99+ بندیاں}} \"<strong>$2</strong>\" وچ تہاݙے تبصرے کیتے {{GENDER:$3|تہاݙا}} شکریہ ادا کیتا۔",
 	"ipb-action-thanks": "شکریہ بھیجݨا"
 }
