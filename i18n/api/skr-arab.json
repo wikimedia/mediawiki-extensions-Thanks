@@ -1,0 +1,15 @@
+{
+	"@metadata": {
+		"authors": [
+			"Tauqeerkhansurani"
+		]
+	},
+	"apihelp-flowthank-summary": "Flow تبصرے کیتے عوامی شکریہ اطلاع بھیجو۔",
+	"apihelp-flowthank-param-postid": "او پوسٹ دی UUID جیندے کیتے شکریہ ادا کرݨا ہے۔",
+	"apihelp-flowthank-example-1": "<kbd>UUID xyz789</kbd> آلے تبصرے کیتے شکریہ بھیجو",
+	"apihelp-thank-summary": "مدون کوں شکریہ اطلاع بھیجو۔",
+	"apihelp-thank-param-rev": "ترمیم آئی ڈی جیندے کیتے کہیں دا شکریہ ادا کرݨا ہے۔ ایہ یا 'log' ݙتا ونڄݨا چاہیدا ہے۔",
+	"apihelp-thank-param-log": "لاگ آئی ڈی جیندے کیتے کہیں دا شکریہ ادا کرݨا ہے۔ ایہ یا 'rev' ݙتا ونڄݨا چاہیدا ہے۔",
+	"apihelp-thank-param-source": "درخواست دے ذریعے کُوں بیان کریندی ہک چھوٹی سٹرنگ، مثال دے طور تے <kbd>diff</kbd> یا <kbd>history</kbd>۔",
+	"apihelp-thank-example-1": "ترمیم <kbd>ID 456</kbd> کیتے شکریہ بھیجو، ماخذ فرق صفحہ ہووݨ نال"
+}
