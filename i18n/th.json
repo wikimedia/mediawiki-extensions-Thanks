@@ -58,5 +58,5 @@
 	"notification-header-flow-thank": "$1 ได้{{GENDER:$2|กล่าวขอบคุณ}}{{GENDER:$5|คุณ}}สำหรับความคิดเห็นของคุณใน \"<strong>$3</strong>\"",
 	"notification-compact-header-flow-thank": "$1 ได้{{GENDER:$2|กล่าวขอบคุณ}}{{GENDER:$3|คุณ}}",
 	"notification-bundle-header-flow-thank": "{{PLURAL:$1|1 คน|$1 คน|100=99+ คน}}ได้กล่าวขอบคุณ{{GENDER:$3|คุณ}}สำหรับความคิดเห็นของคุณใน \"<strong>$2</strong>\"",
-	"ipb-action-thanks": "กำลังส่งคำขอบคุณ"
+	"ipb-action-thanks": "ส่งคำขอบคุณ"
 }
