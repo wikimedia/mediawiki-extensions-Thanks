@@ -24,7 +24,8 @@
 			"Reza1615",
 			"ZxxZxxZ",
 			"درفش کاویانی",
-			"Jeeputer"
+			"Jeeputer",
+			"LProfo"
 		]
 	},
 	"thanks-desc": "پیوندی برای تشکر از کاربران بابت ویرایش‌ها، نظرات و غیره اضافه می‌کند.",
@@ -33,7 +34,7 @@
 	"thanks-button-thank": "{{GENDER:$1|{{GENDER:$2|تشکر}}}}",
 	"thanks-button-thanked": "{{GENDER:$1|{{GENDER:$2|تشکر شد}}}}",
 	"thanks-error-undefined": "عمل تشکر ناموفق بود (پیام خطا: $1). لطفاً دوباره تلاش کنید.",
-	"thanks-error-invalid-log-id": "مورد سیاهه یافته نشد",
+	"thanks-error-invalid-log-id": "مدخل سیاهه یافت نشد",
 	"thanks-error-invalid-log-type": "نوع سیاههٔ '$1' در فهرست انواع سیاههٔ مجاز نیست.",
 	"thanks-error-log-deleted": "مورد سیاههٔ درخواست شده، حذف شده است و امکان تشکر برای آن وجود ندارد.",
 	"thanks-error-invalidrevision": "شناسهٔ نسخه معتبر نیست.",
